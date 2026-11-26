@@ -1,4 +1,4 @@
-using Model;
+using Shared;
 
 namespace lab1
 {
@@ -45,7 +45,7 @@ namespace lab1
         /// Открывает карточку с данными записи для изменения.
         /// </summary>
         /// <param name="r">Изменяемая запись</param>
-        public RecordForm(Record r)
+        public RecordForm(RecordDto r)
         {
             InitializeComponent();
             Text = "Изменение записи";
