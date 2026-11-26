@@ -8,6 +8,11 @@ namespace BusinessLogic
     public interface ILogic
     {
         /// <summary>
+        /// Сообщает, что запись добавлена, изменена или удалена.
+        /// </summary>
+        event Action RecordsChanged;
+
+        /// <summary>
         /// Общее количество холодильных камер (номера от 1 до Cells).
         /// </summary>
         int Cells { get; }

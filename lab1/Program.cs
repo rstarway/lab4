@@ -1,3 +1,5 @@
+using Presenter;
+
 namespace lab1
 {
     /// <summary>
@@ -15,17 +17,19 @@ namespace lab1
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += ShowError;
 
-            Form1 f;
             try
             {
-                f = new Form1();
+                using (Form1 f = new Form1())
+                using (MvpConfig.Connect(f))
+                {
+                    f.LoadRecords();
+                    Application.Run(f);
+                }
             }
             catch (Exception e)
             {
                 MessageBox.Show("Не удалось открыть базу: " + e.Message, "Ошибка");
-                return;
             }
-            Application.Run(f);
         }
 
         /// <summary>

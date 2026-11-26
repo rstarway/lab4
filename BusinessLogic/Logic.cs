@@ -13,6 +13,11 @@ namespace BusinessLogic
         RecordValidator validator;
 
         /// <summary>
+        /// Сообщает, что запись добавлена, изменена или удалена.
+        /// </summary>
+        public event Action RecordsChanged;
+
+        /// <summary>
         /// Получает репозиторий и классы проверки из контейнера.
         /// </summary>
         /// <param name="repository">Репозиторий записей</param>
@@ -55,6 +60,7 @@ namespace BusinessLogic
             r.Cell = cell;
             if (!repository.Add(r))
                 return "Не удалось сохранить запись";
+            OnRecordsChanged();
             return "";
         }
 
@@ -105,6 +111,7 @@ namespace BusinessLogic
             r.Cell = cell;
             if (!repository.Update(r))
                 return "Не удалось сохранить запись";
+            OnRecordsChanged();
             return "";
         }
 
@@ -115,7 +122,10 @@ namespace BusinessLogic
         /// <returns>true, если запись удалена; false, если такой записи нет.</returns>
         public bool Delete(int id)
         {
-            return repository.Delete(id);
+            if (!repository.Delete(id))
+                return false;
+            OnRecordsChanged();
+            return true;
         }
 
         /// <summary>
@@ -153,6 +163,12 @@ namespace BusinessLogic
         public List<int> FreeCells()
         {
             return cellService.FreeCells(Cells);
+        }
+
+        void OnRecordsChanged()
+        {
+            if (RecordsChanged != null)
+                RecordsChanged();
         }
     }
 }
