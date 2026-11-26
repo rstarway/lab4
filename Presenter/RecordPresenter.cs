@@ -28,7 +28,7 @@ namespace Presenter
             view.DeleteRequested += Delete;
             view.SearchRequested += Search;
             view.CellsRequested += ShowCells;
-            logic.RecordsChanged += LoadRecords;
+            logic.RecordsChanged += RefreshRecords;
 
             recordView = view as IRecordView;
             if (recordView != null)
@@ -46,10 +46,16 @@ namespace Presenter
             view.DeleteRequested -= Delete;
             view.SearchRequested -= Search;
             view.CellsRequested -= ShowCells;
-            logic.RecordsChanged -= LoadRecords;
+            logic.RecordsChanged -= RefreshRecords;
 
             if (recordView != null)
                 recordView.RecordRequested -= OpenRecord;
+        }
+
+        void RefreshRecords()
+        {
+            LoadRecords();
+            ShowCells();
         }
 
         void LoadRecords()
