@@ -13,9 +13,9 @@ namespace BusinessLogic
         RecordValidator validator;
 
         /// <summary>
-        /// Сообщает, что запись добавлена, изменена или удалена.
+        /// Передает список записей и состояние камер после успешного добавления, изменения или удаления.
         /// </summary>
-        public event Action RecordsChanged;
+        public event Action<RecordSnapshot> RecordsChanged;
 
         /// <summary>
         /// Получает репозиторий и классы проверки из контейнера.
@@ -167,8 +167,13 @@ namespace BusinessLogic
 
         void OnRecordsChanged()
         {
-            if (RecordsChanged != null)
-                RecordsChanged();
+            if (RecordsChanged == null)
+                return;
+
+            List<Record> records = repository.ReadAll();
+            List<int> busy = cellService.BusyCells(records);
+            List<int> free = cellService.FreeCells(busy, Cells);
+            RecordsChanged(new RecordSnapshot(records, busy, free, Cells));
         }
     }
 }

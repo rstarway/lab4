@@ -5,23 +5,17 @@ namespace lab1
     /// <summary>
     /// Главное окно: таблица записей, поиск и камеры.
     /// </summary>
-    public partial class Form1 : Form, IRecordView
+    public partial class Form1 : Form, IView
     {
-        bool saved;
-
         /// <inheritdoc/>
         public event Action RecordsRequested;
-        /// <inheritdoc/>
-        public event Action<RecordDto> AddRequested;
-        /// <inheritdoc/>
-        public event Action<RecordDto> EditRequested;
         /// <inheritdoc/>
         public event Action<int> DeleteRequested;
         /// <inheritdoc/>
         public event Action<string> SearchRequested;
         /// <inheritdoc/>
         public event Action CellsRequested;
-        /// <inheritdoc/>
+        /// <summary>Запрашивает открытие карточки. Ноль означает создание новой записи.</summary>
         public event Action<int> RecordRequested;
 
         /// <summary>
@@ -41,6 +35,13 @@ namespace lab1
                 RecordsRequested();
         }
 
+        /// <summary>Сообщает, что запись исчезла, и запрашивает обновление таблицы.</summary>
+        public void ShowMissingRecord()
+        {
+            MessageBox.Show(this, "Записи уже нет");
+            LoadRecords();
+        }
+
         /// <inheritdoc/>
         public void ShowRecords(List<RecordDto> list)
         {
@@ -52,23 +53,13 @@ namespace lab1
         }
 
         /// <summary>
-        /// Кнопка «Добавить»: открывает карточку, пока запись не добавится или пользователь не нажмет «Отмена».
+        /// Кнопка «Добавить»: запрашивает открытие пустой карточки.
         /// </summary>
         /// <param name="sender">Кнопка</param>
         /// <param name="e">Данные события</param>
         private void button1_Click(object sender, EventArgs e)
         {
-            using (RecordForm f = new RecordForm())
-            {
-                while (f.ShowDialog() == DialogResult.OK)
-                {
-                    saved = false;
-                    if (AddRequested != null)
-                        AddRequested(ReadRecord(f, 0));
-                    if (saved)
-                        return;
-                }
-            }
+            RecordRequested?.Invoke(0);
         }
 
         /// <summary>
@@ -87,48 +78,6 @@ namespace lab1
             int id = Convert.ToInt32(dataGridView1.CurrentRow.Cells[0].Value);
             if (RecordRequested != null)
                 RecordRequested(id);
-        }
-
-        /// <inheritdoc/>
-        public void ShowRecord(RecordDto r)
-        {
-            if (r == null)
-            {
-                MessageBox.Show("Записи уже нет, обнови таблицу");
-                return;
-            }
-
-            using (RecordForm f = new RecordForm(r))
-            {
-                while (f.ShowDialog() == DialogResult.OK)
-                {
-                    saved = false;
-                    if (EditRequested != null)
-                        EditRequested(ReadRecord(f, r.ID));
-                    if (saved)
-                        return;
-                }
-            }
-        }
-
-        RecordDto ReadRecord(RecordForm f, int id)
-        {
-            RecordDto r = new RecordDto();
-            r.ID = id;
-            r.Name = f.name;
-            r.Age = f.age;
-            r.Date = f.date;
-            r.Cause = f.cause;
-            r.Cell = f.cell;
-            return r;
-        }
-
-        /// <inheritdoc/>
-        public void ShowSaveResult(string err, string message)
-        {
-            saved = err == "";
-            if (!saved)
-                MessageBox.Show(err);
         }
 
         /// <summary>

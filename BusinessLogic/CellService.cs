@@ -45,7 +45,11 @@ namespace BusinessLogic
         /// <returns>Список номеров занятых камер.</returns>
         public List<int> BusyCells()
         {
-            List<Record> list = repository.ReadAll();
+            return BusyCells(repository.ReadAll());
+        }
+
+        internal List<int> BusyCells(List<Record> list)
+        {
             List<int> res = new List<int>();
             foreach (Record r in list)
                 res.Add(r.Cell);
@@ -60,7 +64,11 @@ namespace BusinessLogic
         /// <returns>Список номеров свободных камер.</returns>
         public List<int> FreeCells(int cells)
         {
-            List<int> busy = BusyCells();
+            return FreeCells(BusyCells(), cells);
+        }
+
+        internal List<int> FreeCells(List<int> busy, int cells)
+        {
             List<int> res = new List<int>();
             for (int i = 1; i <= cells; i++)
             {

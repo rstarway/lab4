@@ -11,16 +11,6 @@ namespace Shared
         event Action RecordsRequested;
 
         /// <summary>
-        /// Передает данные новой записи.
-        /// </summary>
-        event Action<RecordDto> AddRequested;
-
-        /// <summary>
-        /// Передает новые данные записи с указанным ID.
-        /// </summary>
-        event Action<RecordDto> EditRequested;
-
-        /// <summary>
         /// Запрашивает удаление записи по ID.
         /// </summary>
         event Action<int> DeleteRequested;
@@ -54,13 +44,6 @@ namespace Shared
         /// <param name="free">Номера свободных камер.</param>
         /// <param name="cells">Общее количество камер.</param>
         void ShowCells(List<int> busy, List<int> free, int cells);
-
-        /// <summary>
-        /// Показывает результат добавления или изменения записи.
-        /// </summary>
-        /// <param name="err">Текст ошибки или пустая строка при успехе.</param>
-        /// <param name="message">Сообщение для показа при успехе.</param>
-        void ShowSaveResult(string err, string message);
 
         /// <summary>
         /// Показывает, удалось ли удалить запись.

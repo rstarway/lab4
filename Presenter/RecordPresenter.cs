@@ -10,7 +10,7 @@ namespace Presenter
     public class RecordPresenter : IDisposable
     {
         readonly IView view;
-        readonly IRecordView recordView;
+        readonly IConsoleView consoleView;
         readonly ILogic logic;
 
         /// <summary>
@@ -23,16 +23,17 @@ namespace Presenter
             this.view = view;
             this.logic = logic;
             view.RecordsRequested += LoadRecords;
-            view.AddRequested += Add;
-            view.EditRequested += Edit;
             view.DeleteRequested += Delete;
             view.SearchRequested += Search;
             view.CellsRequested += ShowCells;
             logic.RecordsChanged += RefreshRecords;
 
-            recordView = view as IRecordView;
-            if (recordView != null)
-                recordView.RecordRequested += OpenRecord;
+            consoleView = view as IConsoleView;
+            if (consoleView != null)
+            {
+                consoleView.AddRequested += Add;
+                consoleView.EditRequested += Edit;
+            }
         }
 
         /// <summary>
@@ -41,21 +42,22 @@ namespace Presenter
         public void Dispose()
         {
             view.RecordsRequested -= LoadRecords;
-            view.AddRequested -= Add;
-            view.EditRequested -= Edit;
             view.DeleteRequested -= Delete;
             view.SearchRequested -= Search;
             view.CellsRequested -= ShowCells;
             logic.RecordsChanged -= RefreshRecords;
 
-            if (recordView != null)
-                recordView.RecordRequested -= OpenRecord;
+            if (consoleView != null)
+            {
+                consoleView.AddRequested -= Add;
+                consoleView.EditRequested -= Edit;
+            }
         }
 
-        void RefreshRecords()
+        void RefreshRecords(RecordSnapshot snapshot)
         {
-            LoadRecords();
-            ShowCells();
+            view.ShowRecords(ToDtos(snapshot.Records));
+            view.ShowCells(snapshot.Busy, snapshot.Free, snapshot.Cells);
         }
 
         void LoadRecords()
@@ -66,13 +68,13 @@ namespace Presenter
         void Add(RecordDto r)
         {
             string err = logic.Add(r.Name, r.Age, r.Date, r.Cause, r.Cell);
-            view.ShowSaveResult(err, "Добавлено");
+            consoleView.ShowSaveResult(err, "Добавлено");
         }
 
         void Edit(RecordDto r)
         {
             string err = logic.Edit(r.ID, r.Name, r.Age, r.Date, r.Cause, r.Cell);
-            view.ShowSaveResult(err, "Изменено");
+            consoleView.ShowSaveResult(err, "Изменено");
         }
 
         void Delete(int id)
@@ -93,36 +95,12 @@ namespace Presenter
             view.ShowCells(logic.BusyCells(), logic.FreeCells(), logic.Cells);
         }
 
-        void OpenRecord(int id)
-        {
-            Record r = logic.GetById(id);
-            if (r == null)
-            {
-                recordView.ShowRecord(null);
-                LoadRecords();
-                return;
-            }
-            recordView.ShowRecord(ToDto(r));
-        }
-
         List<RecordDto> ToDtos(List<Record> list)
         {
             List<RecordDto> res = new List<RecordDto>();
             foreach (Record r in list)
-                res.Add(ToDto(r));
+                res.Add(RecordMapping.ToDto(r));
             return res;
-        }
-
-        RecordDto ToDto(Record r)
-        {
-            RecordDto x = new RecordDto();
-            x.ID = r.ID;
-            x.Name = r.Name;
-            x.Age = r.Age;
-            x.Date = r.Date;
-            x.Cause = r.Cause;
-            x.Cell = r.Cell;
-            return x;
         }
     }
 }

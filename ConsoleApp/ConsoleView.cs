@@ -5,7 +5,7 @@ namespace ConsoleApp
     /// <summary>
     /// Показывает консольное меню и передает запросы презентеру.
     /// </summary>
-    public class ConsoleView : IView
+    public class ConsoleView : IConsoleView
     {
         List<RecordDto> list = new List<RecordDto>();
         List<int> free = new List<int>();

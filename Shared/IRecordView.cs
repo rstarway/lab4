@@ -1,19 +1,19 @@
 namespace Shared
 {
     /// <summary>
-    /// Представление, которое открывает карточку существующей записи.
+    /// Карточка для ввода и изменения данных одной записи.
     /// </summary>
-    public interface IRecordView : IView
+    public interface IRecordView
     {
-        /// <summary>
-        /// Запрашивает данные карточки по ID.
-        /// </summary>
-        event Action<int> RecordRequested;
+        /// <summary>Передает заполненные поля после нажатия «ОК».</summary>
+        event Action<RecordDto> SaveRequested;
 
-        /// <summary>
-        /// Открывает карточку или сообщает, что записи уже нет.
-        /// </summary>
-        /// <param name="r">Данные карточки или null, если запись уже удалена.</param>
-        void ShowRecord(RecordDto r);
+        /// <summary>Заполняет поля карточки данными существующей записи.</summary>
+        /// <param name="record">Данные записи для редактирования.</param>
+        void ShowRecord(RecordDto record);
+
+        /// <summary>Закрывает карточку после сохранения или показывает ошибку и оставляет ее открытой.</summary>
+        /// <param name="error">Текст ошибки или пустая строка при успехе.</param>
+        void ShowSaveResult(string error);
     }
 }
