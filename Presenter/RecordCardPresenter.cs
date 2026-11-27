@@ -11,30 +11,34 @@ namespace Presenter
     {
         readonly IRecordView view;
         readonly ILogic logic;
-        readonly int id;
 
         /// <summary>Подключает карточку к бизнес-логике на время работы окна.</summary>
         /// <param name="view">Карточка записи.</param>
         /// <param name="logic">Бизнес-логика работы с записями.</param>
-        /// <param name="id">ID существующей записи или 0 для новой.</param>
-        public RecordCardPresenter(IRecordView view, ILogic logic, int id)
+        public RecordCardPresenter(IRecordView view, ILogic logic)
         {
             this.view = view;
             this.logic = logic;
-            this.id = id;
             view.SaveRequested += Save;
         }
 
-        /// <summary>Заполняет карточку при редактировании. Для новой записи сохраняет пустые поля.</summary>
-        /// <returns>false, если выбранной записи больше нет, иначе true.</returns>
-        public bool Load()
+        /// <summary>Открывает пустую карточку или загружает данные выбранной записи.</summary>
+        /// <param name="id">ID выбранной записи или 0 для добавления.</param>
+        /// <returns>false, если выбранной записи уже нет, иначе true.</returns>
+        public bool Open(int id)
         {
             if (id == 0)
+            {
+                view.ShowNewRecord();
                 return true;
+            }
 
             Record record = logic.GetById(id);
             if (record == null)
+            {
+                view.ShowMissingRecord();
                 return false;
+            }
 
             view.ShowRecord(RecordMapping.ToDto(record));
             return true;
@@ -42,13 +46,16 @@ namespace Presenter
 
         void Save(RecordDto record)
         {
-            string error;
-            if (id == 0)
-                error = logic.Add(record.Name, record.Age, record.Date, record.Cause, record.Cell);
+            if (record.ID == 0)
+            {
+                string error = logic.Add(record.Name, record.Age, record.Date, record.Cause, record.Cell);
+                view.ShowSaveResult(error, "Добавлено");
+            }
             else
-                error = logic.Edit(id, record.Name, record.Age, record.Date, record.Cause, record.Cell);
-
-            view.ShowSaveResult(error);
+            {
+                string error = logic.Edit(record.ID, record.Name, record.Age, record.Date, record.Cause, record.Cell);
+                view.ShowSaveResult(error, "Изменено");
+            }
         }
 
         /// <summary>Отписывается от сохранения при закрытии карточки.</summary>

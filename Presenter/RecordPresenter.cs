@@ -10,7 +10,6 @@ namespace Presenter
     public class RecordPresenter : IDisposable
     {
         readonly IView view;
-        readonly IConsoleView consoleView;
         readonly ILogic logic;
 
         /// <summary>
@@ -27,13 +26,6 @@ namespace Presenter
             view.SearchRequested += Search;
             view.CellsRequested += ShowCells;
             logic.RecordsChanged += RefreshRecords;
-
-            consoleView = view as IConsoleView;
-            if (consoleView != null)
-            {
-                consoleView.AddRequested += Add;
-                consoleView.EditRequested += Edit;
-            }
         }
 
         /// <summary>
@@ -46,12 +38,6 @@ namespace Presenter
             view.SearchRequested -= Search;
             view.CellsRequested -= ShowCells;
             logic.RecordsChanged -= RefreshRecords;
-
-            if (consoleView != null)
-            {
-                consoleView.AddRequested -= Add;
-                consoleView.EditRequested -= Edit;
-            }
         }
 
         void RefreshRecords(RecordSnapshot snapshot)
@@ -60,21 +46,10 @@ namespace Presenter
             view.ShowCells(snapshot.Busy, snapshot.Free, snapshot.Cells);
         }
 
-        void LoadRecords()
+        /// <summary>Загружает все записи и передает их представлению.</summary>
+        public void LoadRecords()
         {
             view.ShowRecords(ToDtos(logic.GetAll()));
-        }
-
-        void Add(RecordDto r)
-        {
-            string err = logic.Add(r.Name, r.Age, r.Date, r.Cause, r.Cell);
-            consoleView.ShowSaveResult(err, "Добавлено");
-        }
-
-        void Edit(RecordDto r)
-        {
-            string err = logic.Edit(r.ID, r.Name, r.Age, r.Date, r.Cause, r.Cell);
-            consoleView.ShowSaveResult(err, "Изменено");
         }
 
         void Delete(int id)

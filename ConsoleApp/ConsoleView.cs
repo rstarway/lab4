@@ -5,7 +5,7 @@ namespace ConsoleApp
     /// <summary>
     /// Показывает консольное меню и передает запросы презентеру.
     /// </summary>
-    public class ConsoleView : IConsoleView
+    public class ConsoleView : IView, IRecordView
     {
         List<RecordDto> list = new List<RecordDto>();
         List<int> free = new List<int>();
@@ -14,9 +14,9 @@ namespace ConsoleApp
         /// <inheritdoc/>
         public event Action RecordsRequested;
         /// <inheritdoc/>
-        public event Action<RecordDto> AddRequested;
+        public event Action<int> RecordRequested;
         /// <inheritdoc/>
-        public event Action<RecordDto> EditRequested;
+        public event Action<RecordDto> SaveRequested;
         /// <inheritdoc/>
         public event Action<int> DeleteRequested;
         /// <inheritdoc/>
@@ -62,21 +62,15 @@ namespace ConsoleApp
                     switch (s.Trim())
                     {
                         case "1":
-                            RecordDto r = AskRecord();
-                            if (r != null && AddRequested != null)
-                                AddRequested(r);
+                            RecordRequested?.Invoke(0);
                             break;
 
                         case "2":
-                            int? id = AskNumber("id: ", "id должен быть числом");
-                            if (id == null)
-                                break;
-                            RecordDto changed = AskRecord();
-                            if (changed != null && EditRequested != null)
-                            {
-                                changed.ID = id.Value;
-                                EditRequested(changed);
-                            }
+                            int? id = AskNumber("id: ", "ID должен быть положительным числом");
+                            if (id > 0)
+                                RecordRequested?.Invoke(id.Value);
+                            else if (id.HasValue)
+                                Console.WriteLine("ID должен быть положительным числом");
                             break;
 
                         case "3":
@@ -136,12 +130,41 @@ namespace ConsoleApp
         }
 
         /// <inheritdoc/>
-        public void ShowSaveResult(string err, string message)
+        public void ShowNewRecord()
         {
-            if (err == "")
+            EnterRecord(0);
+        }
+
+        /// <inheritdoc/>
+        public void ShowRecord(RecordDto record)
+        {
+            Print(record);
+            EnterRecord(record.ID);
+        }
+
+        /// <inheritdoc/>
+        public void ShowMissingRecord()
+        {
+            Console.WriteLine("Записи с таким id нет");
+        }
+
+        void EnterRecord(int id)
+        {
+            RecordDto record = AskRecord();
+            if (record != null)
+            {
+                record.ID = id;
+                SaveRequested?.Invoke(record);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShowSaveResult(string error, string message)
+        {
+            if (error == "")
                 Console.WriteLine(message);
             else
-                Console.WriteLine(err);
+                Console.WriteLine(error);
         }
 
         /// <inheritdoc/>

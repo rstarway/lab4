@@ -11,6 +11,11 @@ namespace Shared
         event Action RecordsRequested;
 
         /// <summary>
+        /// Запрашивает карточку по ID. Ноль открывает карточку для новой записи.
+        /// </summary>
+        event Action<int> RecordRequested;
+
+        /// <summary>
         /// Запрашивает удаление записи по ID.
         /// </summary>
         event Action<int> DeleteRequested;

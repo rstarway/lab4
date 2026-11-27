@@ -7,28 +7,51 @@ namespace lab1
     /// </summary>
     public partial class RecordForm : Form, IRecordView
     {
+        int recordId;
+
         /// <inheritdoc/>
         public event Action<RecordDto> SaveRequested;
 
         /// <summary>
-        /// Открывает пустую карточку для новой записи.
+        /// Создает окно карточки, которое можно открывать повторно.
         /// </summary>
         public RecordForm()
         {
             InitializeComponent();
+        }
+
+        /// <inheritdoc/>
+        public void ShowNewRecord()
+        {
+            recordId = 0;
             Text = "Новая запись";
+            textBox1.Clear();
+            textBox2.Clear();
+            dateTimePicker1.Value = DateTime.Today;
+            textBox3.Clear();
+            textBox4.Clear();
+            ShowDialog(Owner);
         }
 
         /// <inheritdoc/>
         public void ShowRecord(RecordDto record)
         {
+            recordId = record.ID;
             Text = "Изменение записи";
             textBox1.Text = record.Name;
             textBox2.Text = record.Age.ToString();
+            dateTimePicker1.Value = DateTime.Today;
             if (record.Date >= dateTimePicker1.MinDate && record.Date <= dateTimePicker1.MaxDate)
                 dateTimePicker1.Value = record.Date;
             textBox3.Text = record.Cause;
             textBox4.Text = record.Cell.ToString();
+            ShowDialog(Owner);
+        }
+
+        /// <inheritdoc/>
+        public void ShowMissingRecord()
+        {
+            MessageBox.Show(Owner, "Записи уже нет");
         }
 
         /// <summary>
@@ -50,6 +73,7 @@ namespace lab1
             }
 
             RecordDto record = new RecordDto();
+            record.ID = recordId;
             record.Name = textBox1.Text;
             record.Age = age;
             record.Date = dateTimePicker1.Value.Date;
@@ -59,7 +83,7 @@ namespace lab1
         }
 
         /// <inheritdoc/>
-        public void ShowSaveResult(string error)
+        public void ShowSaveResult(string error, string message)
         {
             if (error == "")
                 DialogResult = DialogResult.OK;

@@ -15,7 +15,7 @@ namespace lab1
         public event Action<string> SearchRequested;
         /// <inheritdoc/>
         public event Action CellsRequested;
-        /// <summary>Запрашивает открытие карточки. Ноль означает создание новой записи.</summary>
+        /// <inheritdoc/>
         public event Action<int> RecordRequested;
 
         /// <summary>
@@ -33,13 +33,6 @@ namespace lab1
         {
             if (RecordsRequested != null)
                 RecordsRequested();
-        }
-
-        /// <summary>Сообщает, что запись исчезла, и запрашивает обновление таблицы.</summary>
-        public void ShowMissingRecord()
-        {
-            MessageBox.Show(this, "Записи уже нет");
-            LoadRecords();
         }
 
         /// <inheritdoc/>
